@@ -1,42 +1,19 @@
-# Astronomical Julian Date Clock — computational and historical model
+# Reading the Astronomical Julian Date Clock
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `julian` |
-| Resource kind | `clock` |
-| Canonical compiled name | `Astronomical Julian Date Clock.so` |
-| Intended installation | `/System/Resources/Clocks/Astronomical Julian Date Clock.so` |
+The integer part advances at UTC noon, not midnight. The fraction is a decimal portion of a 24-hour model day. Three displayed fractional digits resolve 86.4 ordinary seconds. Five resolve 0.864 seconds.
 
-## Maintained model
+At 00:00 UTC on 1 January 1970 the reading is JD 2440587.500. At noon it is JD 2440588.000. At 12:00 UTC on 1 January 2000 it is JD 2451545.000. The higher-precision mode displays five fractional digits.
 
-Astronomical Julian Date from the representable Unix-microsecond instant.
+## Calculation
 
-## Historical scope / fidelity limitation
+Split Unix microseconds into floor-divided days and a nonnegative phase. Add the epoch day 2440587, advance the integer day when UTC phase reaches noon, and shift the fractional phase by half a day modulo one day. Floor the fraction at 1000 or 100000 ticks per day. Format the signed scaled value and schedule the next exact tick with upward millisecond rounding.
 
-**Implemented interpretation:** Astronomical Julian Date.
+## Limits
 
-**Fidelity boundary:** Astronomical day-number origin, not civil wall time.
+The clock uses a Unix-based UTC-like uniform day coordinate, not a UT1, TT or TDB ephemeris conversion or leap-second table. Civil offset and geographical coordinates do not affect it. JD and MJD have distinct epoch and rollover conventions.
 
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
+## Background
 
-## Observable behaviour
+The Julian day-number convention is an astronomical chronological coordinate, not the Julian civil calendar.
 
-The clock owns both its notation and next-visible-tick scheduling. It does not require user-supplied geographic coordinates for its stated model. Elapsed-duration calculations in Common do not provide a fallback absolute clock-face implementation.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source provenance
-
-The original Common 1.19.78 extraction is historical evidence. Current builds use the authoritative pinned Common submodule. See [source record](../SOURCE.md) and [recorded results](../VALIDATION-RESULTS.json). The operational model, worked examples and limitations are maintained in [GUIDE.json](GUIDE.json).
+The model is implemented in [clock.hpp](../src/clock.hpp) and checked separately in [reference.hpp](../tests/reference.hpp).
