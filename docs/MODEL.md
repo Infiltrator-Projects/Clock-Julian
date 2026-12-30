@@ -1,6 +1,6 @@
 # Astronomical Julian Date Clock · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 The Julian Date assigns a continuous day count to astronomical instants. The conventional integer boundary is noon, historically convenient for keeping a night’s observations under one number. Its epoch is noon on 1 January 4713 BCE in the proleptic Julian calendar. The Julian calendar and the Julian Date serve separate purposes.
 
