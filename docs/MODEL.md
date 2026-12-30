@@ -1,19 +1,7 @@
-# Reading the Astronomical Julian Date Clock
+# Astronomical Julian Date Clock · model
 
-The integer part advances at UTC noon, not midnight. The fraction is a decimal portion of a 24-hour model day. Three displayed fractional digits resolve 86.4 ordinary seconds. Five resolve 0.864 seconds.
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-At 00:00 UTC on 1 January 1970 the reading is JD 2440587.500. At noon it is JD 2440588.000. At 12:00 UTC on 1 January 2000 it is JD 2451545.000. The higher-precision mode displays five fractional digits.
+The Julian Date assigns a continuous day count to astronomical instants. The conventional integer boundary is noon, historically convenient for keeping a night’s observations under one number. Its epoch is noon on 1 January 4713 BCE in the proleptic Julian calendar. The Julian calendar and the Julian Date serve separate purposes.
 
-## Calculation
-
-Split Unix microseconds into floor-divided days and a nonnegative phase. Add the epoch day 2440587, advance the integer day when UTC phase reaches noon, and shift the fractional phase by half a day modulo one day. Floor the fraction at 1000 or 100000 ticks per day. Format the signed scaled value and schedule the next exact tick with upward millisecond rounding.
-
-## Limits
-
-The clock uses a Unix-based UTC-like uniform day coordinate, not a UT1, TT or TDB ephemeris conversion or leap-second table. Civil offset and geographical coordinates do not affect it. JD and MJD have distinct epoch and rollover conventions.
-
-## Background
-
-The Julian day-number convention is an astronomical chronological coordinate, not the Julian civil calendar.
-
-The model is implemented in [clock.hpp](../src/clock.hpp) and checked separately in [reference.hpp](../tests/reference.hpp).
+Choose scale S=1000 or 100000. Compute the signed scaled integer as 2440587×S+S/2 + floor(U/(D/S)). Apply the sign to the entire magnitude. The next change lies on the grid D/S. To invert a scaled value subtract the scaled epoch first and multiply by D/S using wide intermediates. The decimal display always truncates towards the preceding grid point, even before zero.

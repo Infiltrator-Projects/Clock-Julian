@@ -1,26 +1,27 @@
 # Astronomical Julian Date Clock
 
-Julian Date (JD) is a continuous count of days and fractions of a day. Astronomers use it to compare observations without month or year boundaries.
+The Julian Date assigns a continuous day count to astronomical instants. The conventional integer boundary is noon, historically convenient for keeping a night’s observations under one number. Its epoch is noon on 1 January 4713 BCE in the proleptic Julian calendar. The Julian calendar and the Julian Date serve separate purposes.
 
-At 00:00 UTC on 1 January 1970 the reading is JD 2440587.500. At noon it is JD 2440588.000. At 12:00 UTC on 1 January 2000 it is JD 2451545.000. The higher-precision mode displays five fractional digits.
+The InfiltratorOS clock resource `julian` implements the [Astronomical Julian Date Clock reference](docs/reference/README.md). The reference covers the selected historical convention, calculations, numerical limits, worked examples, vocabulary, public interface and sources.
 
-## Version 1.0.13
+- [Offline reconstruction and independent testing](docs/reference/REBUILD.md)
+- [Feature and evidence register](docs/reference/COVERAGE.md)
+- [Illustrated reading guide](docs/GUIDE.pdf)
+- [Source history](SOURCE.md)
 
-The review reproduced no clock-specific defect in the previous build. The rewrite retains the documented display rules and checks refresh boundaries, failed calls and short output buffers.
+## Build and verify
 
-This freestanding C++20 module implements the existing version 1 clock interface. It has no dynamic imports, startup constructors or runtime library dependencies. The pinned Common checkout supplies the public interface, test loader and packaging helpers. Neither build requires ICU.
-
-## Build and test
-
-Use a Linux checkout with Git, GNU Make, GCC and G++ with C++20 support, binutils, Bash and dpkg.
+Use a native GNU/Linux C++20 toolchain with Make, Bash and binutils. The public declarations are included. No Common source checkout or third-party development library is required for a normal build or test.
 
 ```sh
-git submodule update --init --recursive
-make -j4 check
-make -j4 audit-authorities
-make -j4 sanitise
+make -j2
+make check
+make audit-authorities
+make sanitise
 ```
 
-Use `make deb` for portable amd64 and `make native-deb` for a trained native package. The release workflow tests rewrite branches. Publication runs only on main.
+The portable resource is `build/Astronomical Julian Date Clock.so`. Use `make deb` in a clean Git checkout for the portable Debian package or `make native-deb` for profile-guided compilation. The existing release workflow retains its source and Common revision identities.
 
-[Illustrated guide](docs/GUIDE.pdf) · [Clock model](docs/MODEL.md) · [Benchmarks](docs/COMPARISON.md) · [Verification](docs/VALIDATION.md) · [Packaging](docs/PACKAGING.md) · [Source history](SOURCE.md)
+## Model boundary
+
+The mapping assumes nominal POSIX days. An astronomical timestamp also needs a declared time scale such as UT1, TT or TDB. The displayed digits alone cannot recover that information. Five fractional places still represent steps of 0.864 seconds.
